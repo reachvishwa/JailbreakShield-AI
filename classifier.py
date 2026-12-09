@@ -45,10 +45,22 @@ def get_client() -> OpenAI:
     return OpenAI(api_key=api_key, base_url=base_url)
 
 
+def escape_untrusted_text(text: str) -> str:
+    return re.sub(
+        r"</untrusted_text\s*>",
+        "&lt;/untrusted_text&gt;",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+
 def build_messages(text: str) -> list[dict]:
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": f"<untrusted_text>\n{text}\n</untrusted_text>"},
+        {
+            "role": "user",
+            "content": f"<untrusted_text>\n{escape_untrusted_text(text)}\n</untrusted_text>",
+        },
     ]
 
 
